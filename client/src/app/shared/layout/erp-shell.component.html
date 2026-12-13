@@ -1,0 +1,144 @@
+<mat-sidenav-container class="shell-container" [autosize]="true">
+  <mat-sidenav
+    [mode]="is_mobile() ? 'over' : 'side'"
+    [opened]="!is_mobile() || mobile_drawer_open()"
+    (closedStart)="mobile_drawer_open.set(false)"
+    class="shell-sidenav"
+    [class.rail]="is_rail()"
+  >
+    <div class="sidenav-inner">
+      <div class="brand-box" [class.rail]="is_rail()">
+        <div class="brand-icon">
+          <mat-icon>domain</mat-icon>
+        </div>
+        @if (!is_rail()) {
+          <div class="brand-text">
+            <div class="brand-name">ERP Portal</div>
+            <div class="brand-role">{{ user()?.role | displayLabel }}</div>
+          </div>
+        }
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <nav class="nav-scroll" aria-label="Sidebar Navigation">
+        @for (item of nav_items(); track item.route; let i = $index) {
+          @if (!is_rail() && (i === 0 || item.section !== nav_items()[i - 1].section)) {
+            <div class="nav-section-label">{{ item.section }}</div>
+          }
+          <a
+            matRipple
+            [routerLink]="item.route"
+            routerLinkActive="active-nav"
+            (click)="close_mobile_drawer()"
+            class="nav-item"
+            [class.rail]="is_rail()"
+            [matTooltip]="is_rail() ? item.label : ''"
+            matTooltipPosition="right"
+          >
+            <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+            @if (!is_rail()) {
+              <span class="nav-label">{{ item.label }}</span>
+            }
+          </a>
+        }
+      </nav>
+
+      @if (!is_mobile()) {
+        <mat-divider></mat-divider>
+        <div class="sidenav-footer">
+          <button
+            type="button"
+            mat-stroked-button
+            class="collapse-btn"
+            [class.rail]="is_rail()"
+            (click)="toggle_sidebar()"
+            [matTooltip]="is_rail() ? 'Expand sidebar' : 'Collapse sidebar'"
+            matTooltipPosition="right"
+          >
+            <mat-icon>{{ is_rail() ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left' }}</mat-icon>
+            @if (!is_rail()) {
+              <span>Collapse</span>
+            }
+          </button>
+        </div>
+      }
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell-content">
+    <mat-toolbar class="shell-toolbar">
+      <div class="toolbar-left">
+        <button
+          mat-icon-button
+          type="button"
+          (click)="toggle_sidebar()"
+          [matTooltip]="is_mobile() ? 'Open menu' : is_rail() ? 'Expand sidebar' : 'Collapse sidebar'"
+          aria-label="Toggle sidebar"
+        >
+          <mat-icon>{{ is_mobile() ? 'menu' : is_rail() ? 'menu' : 'menu_open' }}</mat-icon>
+        </button>
+      </div>
+
+      <div class="toolbar-center">
+        <span class="toolbar-org">
+          @if (user()?.role === 'super_admin') {
+            Platform Administration
+          } @else {
+            {{ user()?.organization?.name | displayLabel }}
+          }
+        </span>
+      </div>
+
+      <div class="toolbar-right">
+        <button mat-button [matMenuTriggerFor]="userMenu" class="user-menu-btn">
+          <span class="user-avatar">{{ user_initials() }}</span>
+          @if (!is_mobile()) {
+            <span class="user-name-label">{{ user()?.full_name | displayLabel }}</span>
+          }
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu">
+          <div class="menu-user-info">
+            <div class="menu-user-name">{{ user()?.full_name | displayLabel }}</div>
+            <div class="menu-user-email">{{ user()?.email }}</div>
+            <div class="menu-user-role">{{ user()?.role | displayLabel }}</div>
+          </div>
+          <mat-divider></mat-divider>
+          @if (user()?.role === 'owner') {
+            <a mat-menu-item routerLink="/owner/settings">
+              <mat-icon>tune</mat-icon>
+              <span>Account &amp; Org Settings</span>
+            </a>
+          }
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign Out</span>
+          </button>
+        </mat-menu>
+      </div>
+    </mat-toolbar>
+
+    <main class="main-area" [class.with-bottom-nav]="is_mobile()">
+      <router-outlet />
+    </main>
+
+    @if (is_mobile()) {
+      <nav class="mobile-bottom-nav" aria-label="Primary Navigation">
+        @for (item of mobile_bottom_items(); track item.route) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active-bottom"
+            class="bottom-nav-item"
+          >
+            <span class="bottom-nav-pill">
+              <mat-icon>{{ item.icon }}</mat-icon>
+            </span>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+    }
+  </mat-sidenav-content>
+</mat-sidenav-container>

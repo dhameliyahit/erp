@@ -1,0 +1,91 @@
+<h2 mat-dialog-title>{{ is_edit ? 'Edit Organization' : 'New Organization' }}</h2>
+<mat-dialog-content>
+  @if (error_message()) {
+    <div class="dialog-error">{{ error_message() }}</div>
+  }
+
+  <form [formGroup]="form" class="dialog-form">
+    <div class="erp-form-grid">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Business Name</mat-label>
+        <input matInput formControlName="name" (input)="on_name_input()" placeholder="e.g. Acme Computers" />
+      </mat-form-field>
+
+      @if (!is_edit) {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Slug (Auto-generated)</mat-label>
+          <input matInput formControlName="slug" (input)="on_slug_input()" placeholder="auto_generated_slug" />
+        </mat-form-field>
+      }
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Phone</mat-label>
+        <input matInput formControlName="phone" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Business Email</mat-label>
+        <input matInput type="email" formControlName="email" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Currency</mat-label>
+        <mat-select formControlName="currency_code">
+          @for (item of currencies; track item.code) {
+            <mat-option [value]="item.code">{{ item.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Max Employees</mat-label>
+        <input matInput type="number" min="1" formControlName="max_employees" />
+      </mat-form-field>
+
+      @if (is_edit) {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="active">Active</mat-option>
+            <mat-option value="suspended">Suspended</mat-option>
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Address</mat-label>
+      <textarea matInput rows="2" formControlName="address"></textarea>
+    </mat-form-field>
+
+    @if (!is_edit) {
+      <div class="owner-section">
+        <h3>Initial Owner Account (Optional)</h3>
+        <div class="erp-form-grid">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Owner Full Name</mat-label>
+            <input matInput formControlName="owner_full_name" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Owner Email</mat-label>
+            <input matInput type="email" formControlName="owner_email" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Owner Phone</mat-label>
+            <input matInput formControlName="owner_phone" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Owner Password</mat-label>
+            <input matInput type="password" formControlName="owner_password" />
+          </mat-form-field>
+        </div>
+      </div>
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="saving()">Cancel</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid || saving()">
+    {{ saving() ? 'Saving...' : is_edit ? 'Update' : 'Create Organization' }}
+  </button>
+</mat-dialog-actions>

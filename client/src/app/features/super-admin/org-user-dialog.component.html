@@ -1,0 +1,46 @@
+<h2 mat-dialog-title>{{ is_edit ? 'Edit User' : 'Add Organization User' }}</h2>
+<mat-dialog-content>
+  @if (error_message()) {
+    <div class="dialog-error">{{ error_message() }}</div>
+  }
+
+  <form [formGroup]="form" class="dialog-form">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Full Name</mat-label>
+      <input matInput formControlName="full_name" />
+    </mat-form-field>
+
+    @if (!is_edit) {
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" />
+      </mat-form-field>
+    }
+
+    <div class="erp-form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Phone</mat-label>
+        <input matInput formControlName="phone" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Role</mat-label>
+        <mat-select formControlName="role">
+          <mat-option value="owner">Owner</mat-option>
+          <mat-option value="employee">Employee</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ is_edit ? 'New Password (optional)' : 'Password' }}</mat-label>
+      <input matInput type="password" formControlName="password" />
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="saving()">Cancel</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid || saving()">
+    {{ saving() ? 'Saving...' : is_edit ? 'Update' : 'Create User' }}
+  </button>
+</mat-dialog-actions>

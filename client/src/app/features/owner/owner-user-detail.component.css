@@ -1,0 +1,64 @@
+.back-link {
+  margin-left: -12px;
+  margin-bottom: 4px;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-card {
+  max-width: 820px;
+}
+
+.profile-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.profile-name {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+  font-weight: 600;
+}
+
+.profile-email {
+  margin-top: 2px;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.profile-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.field-label {
+  font: var(--mat-sys-label-small);
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.field-val {
+  font: var(--mat-sys-body-large);
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+}

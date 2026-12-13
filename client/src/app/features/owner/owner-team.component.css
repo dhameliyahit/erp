@@ -1,0 +1,36 @@
+.mobile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-user-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mobile-user-name {
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.mobile-user-email {
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.mobile-user-meta {
+  margin: 8px 0 12px;
+  font-size: 0.82rem;
+  color: var(--mat-sys-on-surface-variant);
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mobile-user-actions {
+  display: flex;
+  gap: 8px;
+}

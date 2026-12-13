@@ -1,0 +1,21 @@
+<div class="empty-wrap">
+  <svg
+    class="empty-svg"
+    viewBox="0 0 120 96"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <rect x="16" y="16" width="88" height="64" rx="10" class="svg-surface" stroke-width="2" />
+    <path d="M16 30H104" class="svg-stroke" stroke-width="2" />
+    <circle cx="26" cy="23" r="2.5" class="svg-dot" />
+    <circle cx="34" cy="23" r="2.5" class="svg-dot" />
+    <rect x="28" y="42" width="42" height="6" rx="3" class="svg-accent" />
+    <rect x="28" y="54" width="64" height="5" rx="2.5" class="svg-muted" />
+    <rect x="28" y="64" width="48" height="5" rx="2.5" class="svg-muted" />
+  </svg>
+  <div class="empty-title">{{ title() }}</div>
+  @if (subtitle()) {
+    <div class="empty-subtitle">{{ subtitle() }}</div>
+  }
+</div>

@@ -1,0 +1,78 @@
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-field {
+  flex: 1;
+  min-width: 220px;
+}
+
+.view-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.status-chips-row {
+  margin-top: 10px;
+}
+
+.selected-model-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.mobile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.mobile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mobile-check-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobile-title {
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.mobile-sub {
+  font-size: 0.82rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.mobile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.empty-state {
+  margin-top: 12px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}

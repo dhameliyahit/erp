@@ -1,0 +1,363 @@
+<div class="erp-page">
+  <div class="erp-header-row">
+    <div>
+      <h1 class="erp-title">Laptop Stock Finder</h1>
+      <p class="erp-subtitle">
+        Search any model (e.g. dell 5130) or serial number to check ready &amp; in-process stock
+      </p>
+    </div>
+    <button mat-flat-button color="primary" (click)="open_add_laptop()">
+      <mat-icon>add</mat-icon>
+      <span>Add Laptop</span>
+    </button>
+  </div>
+
+  @if (summary(); as sum) {
+    <div class="erp-kpi-grid">
+      <div class="erp-kpi-card erp-clickable-card" (click)="on_status_change('ready')">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Ready for Sale</span>
+          <span class="erp-kpi-icon"><mat-icon>verified</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ sum.totals.ready_count }}</div>
+      </div>
+
+      <div class="erp-kpi-card erp-clickable-card" (click)="on_status_change('testing')">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Testing</span>
+          <span class="erp-kpi-icon"><mat-icon>science</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ sum.totals.testing_count }}</div>
+      </div>
+
+      <div class="erp-kpi-card erp-clickable-card" (click)="on_status_change('in_repair')">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">In Repair</span>
+          <span class="erp-kpi-icon"><mat-icon>build_circle</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ sum.totals.in_repair_count }}</div>
+      </div>
+
+      <div class="erp-kpi-card erp-clickable-card" (click)="on_status_change('return_pending')">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Return Pending</span>
+          <span class="erp-kpi-icon"><mat-icon>assignment_return</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ sum.totals.return_pending_count }}</div>
+      </div>
+    </div>
+  }
+
+  <div class="erp-surface-card filter-bar">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-label>Search model, processor, or serial number</mat-label>
+      <input
+        matInput
+        [(ngModel)]="search"
+        (keyup.enter)="refresh()"
+        placeholder="e.g. dell 5130, i5 8th gen, serial..."
+      />
+      <button mat-icon-button matSuffix (click)="refresh()" aria-label="Search">
+        <mat-icon>search</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <div class="view-toggle">
+      <button
+        mat-stroked-button
+        [color]="view_mode() === 'models' && !selected_model() ? 'primary' : undefined"
+        (click)="switch_view('models')"
+      >
+        By Model
+      </button>
+      <button
+        mat-stroked-button
+        [color]="view_mode() === 'pieces' ? 'primary' : undefined"
+        (click)="switch_view('pieces')"
+      >
+        All Pieces
+      </button>
+    </div>
+  </div>
+
+  <div class="status-chips-row">
+    <mat-chip-listbox
+      [value]="status_filter()"
+      (change)="on_status_change($event.value)"
+      aria-label="Status filter"
+    >
+      <mat-chip-option value="">All Status</mat-chip-option>
+      <mat-chip-option value="ready">Ready</mat-chip-option>
+      <mat-chip-option value="received">Received</mat-chip-option>
+      <mat-chip-option value="testing">Testing</mat-chip-option>
+      <mat-chip-option value="in_repair">In Repair</mat-chip-option>
+      <mat-chip-option value="return_pending">Return Pending</mat-chip-option>
+      <mat-chip-option value="returned">Returned</mat-chip-option>
+    </mat-chip-listbox>
+  </div>
+
+  @if (selected_model(); as chosen) {
+    <div class="selected-model-bar">
+      <span>
+        Showing pieces for:
+        <strong>{{ chosen.brand | displayLabel }} {{ chosen.model | displayLabel }}</strong>
+      </span>
+      <button mat-button (click)="clear_model_filter()">
+        <mat-icon>close</mat-icon>
+        <span>Back to Model Summary</span>
+      </button>
+    </div>
+  }
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" style="margin-top: 12px;"></mat-progress-bar>
+  }
+
+  @if (error_message()) {
+    <div class="erp-inline-error" style="margin-top: 12px;" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error_message() }}</span>
+    </div>
+  }
+
+  <!-- Model Summary View -->
+  @if (view_mode() === 'models' && !selected_model() && summary(); as sum) {
+    @if (sum.models.length > 0) {
+      <div class="erp-table-card erp-desktop-only" style="margin-top: 12px;">
+        <div class="erp-table-scroll">
+          <table mat-table [dataSource]="sum.models" class="full-width">
+            <ng-container matColumnDef="model">
+              <th mat-header-cell *matHeaderCellDef>Brand &amp; Model</th>
+              <td mat-cell *matCellDef="let row" style="font-weight: 600;">
+                {{ row.brand | displayLabel }} {{ row.model | displayLabel }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ready">
+              <th mat-header-cell *matHeaderCellDef>Ready</th>
+              <td mat-cell *matCellDef="let row">
+                <span class="erp-badge erp-badge--ready">{{ row.ready_count }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="received">
+              <th mat-header-cell *matHeaderCellDef>Received</th>
+              <td mat-cell *matCellDef="let row">{{ row.received_count }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="testing">
+              <th mat-header-cell *matHeaderCellDef>Testing</th>
+              <td mat-cell *matCellDef="let row">{{ row.testing_count }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="in_repair">
+              <th mat-header-cell *matHeaderCellDef>In Repair</th>
+              <td mat-cell *matCellDef="let row">{{ row.in_repair_count }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="return_pending">
+              <th mat-header-cell *matHeaderCellDef>Return</th>
+              <td mat-cell *matCellDef="let row">{{ row.return_pending_count }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef>Total</th>
+              <td mat-cell *matCellDef="let row" style="font-weight: 600;">{{ row.total_count }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="model_columns"></tr>
+            <tr
+              mat-row
+              *matRowDef="let row; columns: model_columns"
+              class="erp-clickable-row"
+              (click)="select_model(row)"
+            ></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="erp-mobile-only mobile-list">
+        @for (row of sum.models; track row.brand + '_' + row.model) {
+          <div class="erp-surface-card" (click)="select_model(row)">
+            <div class="mobile-top">
+              <div class="mobile-title">{{ row.brand | displayLabel }} {{ row.model | displayLabel }}</div>
+              <span class="erp-badge erp-badge--ready">Ready: {{ row.ready_count }}</span>
+            </div>
+            <div class="mobile-meta">
+              <span>Received: {{ row.received_count }}</span>
+              <span>Testing: {{ row.testing_count }}</span>
+              <span>Repair: {{ row.in_repair_count }}</span>
+              <span>Return: {{ row.return_pending_count }}</span>
+              <span>Total: <strong>{{ row.total_count }}</strong></span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (!loading() && sum.models.length === 0) {
+      <app-empty-state
+        title="No laptop stock available"
+        subtitle="Add a laptop or check in an inward box to track models."
+      ></app-empty-state>
+    }
+  }
+
+  <!-- Piece-by-Piece View -->
+  @if (view_mode() === 'pieces' || selected_model()) {
+    @if (selection.hasValue()) {
+      <div class="erp-bulk-bar">
+        <span class="erp-bulk-count">{{ selection.selected.length }} selected</span>
+        <div class="erp-bulk-actions">
+          <button mat-stroked-button (click)="bulk_move('testing')" [disabled]="bulk_updating()">
+            Testing
+          </button>
+          <button mat-flat-button color="primary" (click)="bulk_move('ready')" [disabled]="bulk_updating()">
+            Mark Ready
+          </button>
+          <button mat-stroked-button (click)="bulk_move('in_repair')" [disabled]="bulk_updating()">
+            In Repair
+          </button>
+          <button mat-stroked-button (click)="bulk_move('return_pending')" [disabled]="bulk_updating()">
+            Return Pending
+          </button>
+          <button mat-button (click)="selection.clear()" [disabled]="bulk_updating()">Clear</button>
+        </div>
+      </div>
+    }
+
+    @if (laptops().length > 0) {
+      <div class="erp-table-card erp-desktop-only" style="margin-top: 12px;">
+        <div class="erp-table-scroll">
+          <table mat-table [dataSource]="laptops()" class="full-width">
+            <ng-container matColumnDef="select">
+              <th mat-header-cell *matHeaderCellDef class="erp-select-col">
+                <mat-checkbox
+                  (change)="$event ? toggle_all_rows() : null"
+                  [checked]="selection.hasValue() && is_all_selected()"
+                  [indeterminate]="selection.hasValue() && !is_all_selected()"
+                  aria-label="Select all"
+                ></mat-checkbox>
+              </th>
+              <td mat-cell *matCellDef="let unit" class="erp-select-col" (click)="$event.stopPropagation()">
+                <mat-checkbox
+                  (click)="$event.stopPropagation()"
+                  (change)="$event ? selection.toggle(unit) : null"
+                  [checked]="selection.isSelected(unit)"
+                  aria-label="Select laptop"
+                ></mat-checkbox>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="serial_number">
+              <th mat-header-cell *matHeaderCellDef>Serial No</th>
+              <td mat-cell *matCellDef="let unit" style="font-weight: 600; white-space: nowrap;">
+                {{ unit.serial_number | uppercase }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="model">
+              <th mat-header-cell *matHeaderCellDef>Brand &amp; Model</th>
+              <td mat-cell *matCellDef="let unit">
+                {{ unit.brand | displayLabel }} {{ unit.model | displayLabel }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="specs">
+              <th mat-header-cell *matHeaderCellDef>Specs</th>
+              <td mat-cell *matCellDef="let unit">
+                {{ unit.processor ? (unit.processor | displayLabel) : '—' }} ·
+                {{ unit.ram_gb ? (unit.ram_gb | uppercase) : '—' }} /
+                {{ unit.storage_gb ? (unit.storage_gb | uppercase) : '—' }} ·
+                Grade {{ unit.condition_grade | uppercase }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="box">
+              <th mat-header-cell *matHeaderCellDef>Box / Date</th>
+              <td mat-cell *matCellDef="let unit">
+                <div>{{ unit.box_code ? (unit.box_code | uppercase) : '—' }}</div>
+                @if (unit.box_date) {
+                  <div style="font-size: 0.76rem; color: var(--mat-sys-on-surface-variant);">
+                    {{ unit.box_date | date: 'dd MMM yyyy' }}
+                  </div>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let unit">
+                <span class="erp-badge" [class]="'erp-badge erp-badge--' + unit.status">
+                  {{ unit.status | displayLabel }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let unit" (click)="$event.stopPropagation()">
+                <div style="display: flex; align-items: center; gap: 4px;">
+                  <button mat-icon-button (click)="open_add_laptop(unit)" matTooltip="Edit specs" aria-label="Edit">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button (click)="soft_delete(unit)" matTooltip="Soft delete" aria-label="Delete">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                  <button mat-stroked-button (click)="open_detail(unit)">Detail</button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="piece_columns"></tr>
+            <tr
+              mat-row
+              *matRowDef="let row; columns: piece_columns"
+              class="erp-clickable-row"
+              (click)="open_detail(row)"
+            ></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="erp-mobile-only mobile-list">
+        @for (unit of laptops(); track unit.id) {
+          <div class="erp-surface-card" (click)="open_detail(unit)">
+            <div class="mobile-top">
+              <div class="mobile-check-title">
+                <mat-checkbox
+                  (click)="$event.stopPropagation()"
+                  (change)="$event ? selection.toggle(unit) : null"
+                  [checked]="selection.isSelected(unit)"
+                  aria-label="Select laptop"
+                ></mat-checkbox>
+                <div>
+                  <div class="mobile-title">{{ unit.serial_number | uppercase }}</div>
+                  <div class="mobile-sub">{{ unit.brand | displayLabel }} {{ unit.model | displayLabel }}</div>
+                </div>
+              </div>
+              <span class="erp-badge" [class]="'erp-badge erp-badge--' + unit.status">
+                {{ unit.status | displayLabel }}
+              </span>
+            </div>
+            <div class="mobile-meta">
+              <span>{{ unit.processor ? (unit.processor | displayLabel) : '—' }}</span>
+              <span>{{ unit.ram_gb ? (unit.ram_gb | uppercase) : '—' }} / {{ unit.storage_gb ? (unit.storage_gb | uppercase) : '—' }}</span>
+              <span>Grade {{ unit.condition_grade | uppercase }}</span>
+              @if (unit.box_code) {
+                <span>Box {{ unit.box_code | uppercase }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (!loading() && laptops().length === 0) {
+      <app-empty-state
+        title="No laptop pieces available"
+        subtitle="No units match your selected filter or search."
+      ></app-empty-state>
+    }
+  }
+</div>

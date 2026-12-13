@@ -1,0 +1,68 @@
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-field {
+  flex: 1.4;
+  min-width: 210px;
+}
+
+.date-field {
+  min-width: 170px;
+}
+
+.date-quick-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.status-chips-row {
+  margin-top: 10px;
+}
+
+.box-sub {
+  font-size: 0.78rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.mobile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.mobile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mobile-title {
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.mobile-sub {
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.mobile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0 12px;
+  font-size: 0.82rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.empty-state {
+  margin-top: 12px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}

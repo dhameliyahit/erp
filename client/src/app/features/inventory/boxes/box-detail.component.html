@@ -1,0 +1,281 @@
+<div class="erp-page">
+  <div class="erp-header-row">
+    <div>
+      <a mat-button routerLink="/inventory/boxes" class="back-link">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Back to Boxes</span>
+      </a>
+      <h1 class="erp-title">
+        Box {{ box()?.box_code | uppercase }}
+      </h1>
+      <p class="erp-subtitle">
+        @if (box()?.box_date) {
+          Date: {{ box()?.box_date | date: 'dd MMM yyyy' }} ·
+        }
+        {{ box()?.supplier_name ? (box()?.supplier_name | displayLabel) : 'No supplier' }}
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button mat-stroked-button (click)="edit_box()">
+        <mat-icon>edit</mat-icon>
+        <span>Edit Box</span>
+      </button>
+      @if (is_owner()) {
+        <button mat-stroked-button color="warn" (click)="soft_delete_box()">
+          <mat-icon>delete</mat-icon>
+          <span>Delete</span>
+        </button>
+      }
+      <button mat-flat-button color="primary" (click)="open_checkin()">
+        <mat-icon>add_box</mat-icon>
+        <span>Add Stock to Box</span>
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (error_message()) {
+    <div class="erp-inline-error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error_message() }}</span>
+    </div>
+  }
+
+  @if (box(); as current) {
+    <div class="erp-kpi-grid">
+      <div class="erp-kpi-card">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Box Date</span>
+          <span class="erp-kpi-icon"><mat-icon>calendar_today</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value" style="font-size: 1.25rem; margin-top: 12px;">
+          {{ current.box_date | date: 'dd MMM yyyy' }}
+        </div>
+      </div>
+
+      <div class="erp-kpi-card">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Box Status</span>
+          <span class="erp-kpi-icon"><mat-icon>inventory_2</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value" style="font-size: 1.1rem; margin-top: 12px;">
+          <span class="erp-badge" [class]="'erp-badge erp-badge--' + current.status">
+            {{ current.status | displayLabel }}
+          </span>
+        </div>
+      </div>
+
+      <div class="erp-kpi-card">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Received</span>
+          <span class="erp-kpi-icon"><mat-icon>fact_check</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ current.received_total_qty }} pcs</div>
+      </div>
+
+      <div class="erp-kpi-card">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Expected</span>
+          <span class="erp-kpi-icon"><mat-icon>assignment</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ current.expected_total_qty }} pcs</div>
+      </div>
+    </div>
+
+    <div class="erp-surface-card box-actions-bar">
+      <span>Update Box Status:</span>
+      <div class="box-status-btns">
+        <button mat-stroked-button (click)="set_box_status('checking')">Checking</button>
+        <button mat-stroked-button (click)="set_box_status('completed')">Mark Completed</button>
+        <button mat-stroked-button (click)="set_box_status('discrepancy')">Flag Discrepancy</button>
+      </div>
+    </div>
+
+    @if (expected_items().length > 0) {
+      <div class="erp-surface-card expected-card">
+        <h3>Expected Models in Box</h3>
+        <div class="expected-grid">
+          @for (item of expected_items(); track item.id) {
+            <div class="expected-item-card">
+              <div>
+                <div class="expected-title">{{ item.brand | displayLabel }} {{ item.model | displayLabel }}</div>
+                <div class="expected-count">
+                  Received <strong>{{ item.received_qty }}</strong> / {{ item.expected_qty }} pcs
+                </div>
+              </div>
+              <button mat-stroked-button (click)="open_checkin(item.brand, item.model)">
+                Add Serials
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <h2 class="section-heading">Checked-in Laptops ({{ laptops().length }})</h2>
+
+    @if (selection.hasValue()) {
+      <div class="erp-bulk-bar">
+        <span class="erp-bulk-count">{{ selection.selected.length }} selected</span>
+        <div class="erp-bulk-actions">
+          <button mat-stroked-button (click)="bulk_move('testing')" [disabled]="bulk_updating()">
+            Testing
+          </button>
+          <button mat-flat-button color="primary" (click)="bulk_move('ready')" [disabled]="bulk_updating()">
+            Mark Ready
+          </button>
+          <button mat-stroked-button (click)="bulk_move('in_repair')" [disabled]="bulk_updating()">
+            In Repair
+          </button>
+          <button mat-stroked-button (click)="bulk_move('return_pending')" [disabled]="bulk_updating()">
+            Return Pending
+          </button>
+          <button mat-button (click)="selection.clear()" [disabled]="bulk_updating()">Clear</button>
+        </div>
+      </div>
+    }
+
+    @if (laptops().length > 0) {
+      <!-- Desktop Table -->
+      <div class="erp-table-card erp-desktop-only" style="margin-top: 10px;">
+        <div class="erp-table-scroll">
+          <table mat-table [dataSource]="laptops()" class="full-width">
+            <ng-container matColumnDef="select">
+              <th mat-header-cell *matHeaderCellDef class="erp-select-col">
+                <mat-checkbox
+                  (change)="$event ? toggle_all_rows() : null"
+                  [checked]="selection.hasValue() && is_all_selected()"
+                  [indeterminate]="selection.hasValue() && !is_all_selected()"
+                  aria-label="Select all"
+                ></mat-checkbox>
+              </th>
+              <td mat-cell *matCellDef="let unit" class="erp-select-col" (click)="$event.stopPropagation()">
+                <mat-checkbox
+                  (click)="$event.stopPropagation()"
+                  (change)="$event ? selection.toggle(unit) : null"
+                  [checked]="selection.isSelected(unit)"
+                  aria-label="Select laptop"
+                ></mat-checkbox>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="serial_number">
+              <th mat-header-cell *matHeaderCellDef>Serial No</th>
+              <td mat-cell *matCellDef="let unit" style="font-weight: 600; white-space: nowrap;">
+                {{ unit.serial_number | uppercase }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="model">
+              <th mat-header-cell *matHeaderCellDef>Brand &amp; Model</th>
+              <td mat-cell *matCellDef="let unit">
+                {{ unit.brand | displayLabel }} {{ unit.model | displayLabel }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="specs">
+              <th mat-header-cell *matHeaderCellDef>Specs</th>
+              <td mat-cell *matCellDef="let unit">
+                {{ unit.processor ? (unit.processor | displayLabel) : '—' }} ·
+                {{ unit.ram_gb ? (unit.ram_gb | uppercase) : '—' }} /
+                {{ unit.storage_gb ? (unit.storage_gb | uppercase) : '—' }} ·
+                Grade {{ unit.condition_grade | uppercase }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let unit">
+                <span class="erp-badge" [class]="'erp-badge erp-badge--' + unit.status">
+                  {{ unit.status | displayLabel }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Detail</th>
+              <td mat-cell *matCellDef="let unit" (click)="$event.stopPropagation()">
+                <button mat-stroked-button (click)="open_laptop(unit)">View</button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayed_columns"></tr>
+            <tr
+              mat-row
+              *matRowDef="let row; columns: displayed_columns"
+              class="erp-clickable-row"
+              (click)="open_laptop(row)"
+            ></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mobile Cards -->
+      <div class="erp-mobile-only mobile-list">
+        @for (unit of laptops(); track unit.id) {
+          <div class="erp-surface-card" (click)="open_laptop(unit)">
+            <div class="mobile-top">
+              <div class="mobile-check-title">
+                <mat-checkbox
+                  (click)="$event.stopPropagation()"
+                  (change)="$event ? selection.toggle(unit) : null"
+                  [checked]="selection.isSelected(unit)"
+                  aria-label="Select laptop"
+                ></mat-checkbox>
+                <div>
+                  <div class="mobile-serial">{{ unit.serial_number | uppercase }}</div>
+                  <div class="mobile-sub">{{ unit.brand | displayLabel }} {{ unit.model | displayLabel }}</div>
+                </div>
+              </div>
+              <span class="erp-badge" [class]="'erp-badge erp-badge--' + unit.status">
+                {{ unit.status | displayLabel }}
+              </span>
+            </div>
+            <div class="mobile-specs">
+              {{ unit.processor ? (unit.processor | displayLabel) : '—' }} ·
+              {{ unit.ram_gb ? (unit.ram_gb | uppercase) : '—' }} /
+              {{ unit.storage_gb ? (unit.storage_gb | uppercase) : '—' }} ·
+              Grade {{ unit.condition_grade | uppercase }}
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (!loading() && laptops().length === 0) {
+      <app-empty-state
+        title="No laptops in this box yet"
+        subtitle="Tap Add Stock to Box to enter serial numbers for arrived pieces."
+      ></app-empty-state>
+    }
+
+    @if (activity_logs().length > 0) {
+      <h2 class="section-heading" style="margin-top: 20px;">Box Activity &amp; Edit History</h2>
+      <div class="erp-surface-card">
+        @for (alog of activity_logs(); track alog.id) {
+          <div class="activity-row">
+            <div>
+              <strong>{{ alog.action | displayLabel }}</strong>
+              @if (alog.note) {
+                <span> · {{ alog.note | displayLabel }}</span>
+              }
+              @for (ch of change_entries(alog); track ch.key) {
+                <div class="activity-diff">
+                  {{ ch.key | displayLabel }}: {{ ch.old_val }} &rarr; <strong>{{ ch.new_val }}</strong>
+                </div>
+              }
+            </div>
+            <div class="activity-meta">
+              {{ alog.performed_by_name ? (alog.performed_by_name | displayLabel) : 'System' }} ·
+              {{ alog.created_at | date: 'short' }}
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

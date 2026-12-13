@@ -1,0 +1,101 @@
+.unit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.serial-code {
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  color: var(--mat-sys-on-surface);
+}
+
+.unit-sub {
+  font-size: 0.82rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-low);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.spec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spec-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.spec-val {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.notes-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.logs-section h3 {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.log-row {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.log-main {
+  font-size: 0.85rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.log-note {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.log-meta {
+  font-size: 0.76rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.diff-line {
+  font-size: 0.78rem;
+  color: var(--mat-sys-on-surface-variant);
+  margin: 2px 0;
+}
+
+.diff-old {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.diff-new {
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}

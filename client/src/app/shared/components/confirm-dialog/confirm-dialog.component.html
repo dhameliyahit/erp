@@ -1,0 +1,17 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<mat-dialog-content>
+  <p class="confirm-message">{{ data.message }}</p>
+
+  @if (data.with_note) {
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Reason / Note (Optional)</mat-label>
+      <input matInput [(ngModel)]="note" placeholder="Why are you deleting this record?" />
+    </mat-form-field>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="warn" (click)="confirm()">
+    {{ data.confirm_label || 'Delete' }}
+  </button>
+</mat-dialog-actions>

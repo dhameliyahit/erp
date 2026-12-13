@@ -1,0 +1,60 @@
+<div class="erp-page">
+  <div class="erp-header-row">
+    <div>
+      <h1 class="erp-title">Organization Settings</h1>
+      <p class="erp-subtitle">Configure your business profile and currency</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <div class="erp-surface-card settings-card">
+    @if (error_message()) {
+      <div class="erp-inline-error" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error_message() }}</span>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="settings-form">
+      <div class="erp-form-grid">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Business Name</mat-label>
+          <input matInput formControlName="name" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Phone</mat-label>
+          <input matInput formControlName="phone" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Currency</mat-label>
+          <mat-select formControlName="currency_code">
+            @for (item of currencies; track item.code) {
+              <mat-option [value]="item.code">{{ item.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Address</mat-label>
+        <textarea matInput rows="3" formControlName="address"></textarea>
+      </mat-form-field>
+
+      <div class="settings-actions">
+        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || saving()">
+          {{ saving() ? 'Saving...' : 'Save Settings' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,79 @@
+<div class="erp-page">
+  <div class="erp-header-row">
+    <div>
+      <h1 class="erp-title">Welcome, {{ user()?.full_name | displayLabel }}</h1>
+      <p class="erp-subtitle">
+        Organization: {{ user()?.organization?.name | displayLabel }}
+      </p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/inventory/boxes">
+      <mat-icon>inventory_2</mat-icon>
+      <span>Open Inward Boxes</span>
+    </a>
+  </div>
+
+  @if (summary(); as sum) {
+    <div class="erp-kpi-grid">
+      <a class="erp-kpi-card erp-clickable-card" routerLink="/inventory/qc">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">To Test</span>
+          <span class="erp-kpi-icon"><mat-icon>science</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ sum.totals.received_count + sum.totals.testing_count }}</div>
+      </a>
+
+      <a class="erp-kpi-card erp-clickable-card" routerLink="/inventory/qc">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">In Repair</span>
+          <span class="erp-kpi-icon"><mat-icon>build_circle</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ sum.totals.in_repair_count }}</div>
+      </a>
+
+      <a class="erp-kpi-card erp-clickable-card" routerLink="/inventory/qc">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Return Pending</span>
+          <span class="erp-kpi-icon"><mat-icon>assignment_return</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ sum.totals.return_pending_count }}</div>
+      </a>
+
+      <a class="erp-kpi-card erp-clickable-card" routerLink="/inventory/stock">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Ready Stock</span>
+          <span class="erp-kpi-icon"><mat-icon>verified</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ sum.totals.ready_count }}</div>
+      </a>
+    </div>
+  }
+
+  <div class="erp-surface-card workspace-card">
+    <h2 class="workspace-heading">Daily Operations</h2>
+    <div class="module-grid">
+      <a class="module-item erp-clickable-card" routerLink="/inventory/boxes">
+        <mat-icon>inventory_2</mat-icon>
+        <div>
+          <div class="module-title">Inward Boxes</div>
+          <div class="module-desc">Check arrived boxes vs expected models and enter serial numbers.</div>
+        </div>
+      </a>
+
+      <a class="module-item erp-clickable-card" routerLink="/inventory/qc">
+        <mat-icon>build_circle</mat-icon>
+        <div>
+          <div class="module-title">QC, Repair &amp; Return</div>
+          <div class="module-desc">Test laptops, log repairs, mark ready or return pending.</div>
+        </div>
+      </a>
+
+      <a class="module-item erp-clickable-card" routerLink="/inventory/stock">
+        <mat-icon>search</mat-icon>
+        <div>
+          <div class="module-title">Model Stock Finder</div>
+          <div class="module-desc">Check ready pieces by model (e.g., Dell 5130) or serial number.</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>

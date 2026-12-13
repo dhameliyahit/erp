@@ -1,0 +1,82 @@
+<div class="login-wrap">
+  <mat-card class="login-card">
+    <div class="card-accent"></div>
+
+    <div class="card-body">
+      <div class="login-header">
+        <h1>Welcome back</h1>
+        <p>Sign in to your organization</p>
+      </div>
+
+      @if (error_message()) {
+        <div class="error-banner" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ error_message() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="login-form" novalidate>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input
+            matInput
+            type="email"
+            inputmode="email"
+            autocapitalize="none"
+            spellcheck="false"
+            formControlName="email"
+            placeholder="name@company.com"
+            autocomplete="email"
+            (input)="clear_error()"
+          />
+          <mat-icon matPrefix>mail</mat-icon>
+          @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+            <mat-error>Email is required</mat-error>
+          } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+            <mat-error>Enter a valid email address</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            [type]="hide_password() ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="current-password"
+            (input)="clear_error()"
+          />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="hide_password.set(!hide_password())"
+            aria-label="Toggle password visibility"
+          >
+            <mat-icon>{{ hide_password() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+            <mat-error>Password is required</mat-error>
+          } @else if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
+            <mat-error>Password is too short</mat-error>
+          }
+        </mat-form-field>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="login-btn"
+          [disabled]="form.invalid || loading()"
+        >
+          @if (loading()) {
+            <mat-spinner diameter="20"></mat-spinner>
+          } @else {
+            <span>Sign In</span>
+          }
+        </button>
+      </form>
+    </div>
+  </mat-card>
+</div>

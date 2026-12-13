@@ -1,0 +1,36 @@
+<h2 mat-dialog-title>{{ is_edit ? 'Edit Supplier' : 'Add Supplier' }}</h2>
+<mat-dialog-content>
+  @if (error_message()) {
+    <div class="dialog-error">{{ error_message() }}</div>
+  }
+
+  <form [formGroup]="form" class="dialog-form">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Supplier Name</mat-label>
+      <input matInput formControlName="name" placeholder="e.g. Mumbai Bulk Laptops" />
+    </mat-form-field>
+
+    <div class="erp-form-grid">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Phone</mat-label>
+        <input matInput formControlName="phone" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>City</mat-label>
+        <input matInput formControlName="city" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Notes</mat-label>
+      <textarea matInput rows="2" formControlName="notes"></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="saving()">Cancel</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid || saving()">
+    {{ saving() ? 'Saving...' : is_edit ? 'Update' : 'Add Supplier' }}
+  </button>
+</mat-dialog-actions>

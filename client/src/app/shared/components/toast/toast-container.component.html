@@ -1,0 +1,16 @@
+<div class="toast-stack" aria-live="polite" aria-atomic="true">
+  @for (toast of toasts(); track toast.id) {
+    <div class="toast-item" [class]="'toast-item toast-item--' + toast.type" role="status">
+      <mat-icon class="toast-icon">{{ icon_for(toast.type) }}</mat-icon>
+      <span class="toast-message">{{ toast.message }}</span>
+      <button
+        type="button"
+        class="toast-close"
+        (click)="dismiss(toast.id)"
+        aria-label="Close notification"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+</div>

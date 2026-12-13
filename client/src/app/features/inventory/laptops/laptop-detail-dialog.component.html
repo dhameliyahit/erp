@@ -1,0 +1,178 @@
+<h2 mat-dialog-title>
+  @if (laptop(); as unit) {
+    {{ unit.brand | displayLabel }} {{ unit.model | displayLabel }}
+  } @else {
+    Laptop Unit Details
+  }
+</h2>
+
+<mat-dialog-content>
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (error_message()) {
+    <div class="erp-inline-error">{{ error_message() }}</div>
+  }
+
+  @if (laptop(); as unit) {
+    <div class="unit-header">
+      <div>
+        <div class="serial-code">{{ unit.serial_number | uppercase }}</div>
+        <div class="unit-sub">
+          Grade {{ unit.condition_grade | uppercase }}
+          @if (unit.box_code) {
+            · Box {{ unit.box_code | uppercase }}
+          }
+          @if (unit.supplier_name) {
+            · {{ unit.supplier_name | displayLabel }}
+          }
+        </div>
+      </div>
+      <span class="erp-badge" [class]="'erp-badge erp-badge--' + unit.status">
+        {{ unit.status | displayLabel }}
+      </span>
+    </div>
+
+    <div class="spec-grid">
+      <div class="spec-item">
+        <span class="spec-label">Processor</span>
+        <span class="spec-val">{{ unit.processor ? (unit.processor | displayLabel) : '—' }}</span>
+      </div>
+      <div class="spec-item">
+        <span class="spec-label">RAM</span>
+        <span class="spec-val">{{ unit.ram_gb ? (unit.ram_gb | uppercase) : '—' }}</span>
+      </div>
+      <div class="spec-item">
+        <span class="spec-label">Storage</span>
+        <span class="spec-val">
+          {{ unit.storage_gb ? (unit.storage_gb | uppercase) : '—' }}
+          {{ unit.storage_type | displayLabel }}
+        </span>
+      </div>
+      <div class="spec-item">
+        <span class="spec-label">Screen</span>
+        <span class="spec-val">{{ unit.screen_size || '—' }}</span>
+      </div>
+      @if (is_owner()) {
+        <div class="spec-item">
+          <span class="spec-label">Purchase Cost</span>
+          <span class="spec-val">
+            {{ unit.purchase_cost !== null && unit.purchase_cost !== undefined ? currency_symbol() + ' ' + unit.purchase_cost : '—' }}
+          </span>
+        </div>
+      }
+    </div>
+
+    <mat-divider style="margin: 12px 0;"></mat-divider>
+
+    <div class="notes-form">
+      <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+        <mat-label>Issue / Fault Notes</mat-label>
+        <input matInput [(ngModel)]="issue_notes" placeholder="e.g. keyboard key issue, battery weak" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+        <mat-label>Repair Notes</mat-label>
+        <input matInput [(ngModel)]="repair_notes" placeholder="e.g. replaced keyboard, tested 2hr" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+        <mat-label>Status Change Note (Optional)</mat-label>
+        <input matInput [(ngModel)]="note" placeholder="Short note for log" />
+      </mat-form-field>
+    </div>
+
+    <div class="status-actions">
+      @if (unit.status !== 'testing') {
+        <button mat-stroked-button (click)="change_status('testing')" [disabled]="updating()">
+          Start Testing
+        </button>
+      }
+      @if (unit.status !== 'ready') {
+        <button mat-flat-button color="primary" (click)="change_status('ready')" [disabled]="updating()">
+          Mark Ready
+        </button>
+      }
+      @if (unit.status !== 'in_repair') {
+        <button mat-stroked-button (click)="change_status('in_repair')" [disabled]="updating()">
+          Send to Repair
+        </button>
+      }
+      @if (unit.status !== 'return_pending') {
+        <button mat-stroked-button (click)="change_status('return_pending')" [disabled]="updating()">
+          Return Pending
+        </button>
+      }
+      @if (unit.status === 'return_pending') {
+        <button mat-stroked-button (click)="change_status('returned')" [disabled]="updating()">
+          Mark Returned
+        </button>
+      }
+    </div>
+
+    <mat-divider style="margin: 14px 0;"></mat-divider>
+
+    <div class="logs-section">
+      <h3>Status History</h3>
+      @for (log of logs(); track log.id) {
+        <div class="log-row">
+          <div class="log-main">
+            <strong>{{ log.to_status | displayLabel }}</strong>
+            @if (log.from_status) {
+              <span>from {{ log.from_status | displayLabel }}</span>
+            }
+            @if (log.note) {
+              <span class="log-note">· {{ log.note | displayLabel }}</span>
+            }
+          </div>
+          <div class="log-meta">
+            {{ log.changed_by_name ? (log.changed_by_name | displayLabel) : 'System' }} ·
+            {{ log.created_at | date: 'short' }}
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (activity_logs().length > 0) {
+      <mat-divider style="margin: 14px 0;"></mat-divider>
+      <div class="logs-section">
+        <h3>Audit &amp; Edit History</h3>
+        @for (alog of activity_logs(); track alog.id) {
+          <div class="log-row">
+            <div class="log-main">
+              <strong>{{ alog.action | displayLabel }}</strong>
+              @if (alog.note) {
+                <span class="log-note">· {{ alog.note | displayLabel }}</span>
+              }
+            </div>
+            @for (ch of change_entries(alog); track ch.key) {
+              <div class="diff-line">
+                {{ ch.key | displayLabel }}: <span class="diff-old">{{ ch.old_val }}</span> &rarr;
+                <span class="diff-new">{{ ch.new_val }}</span>
+              </div>
+            }
+            <div class="log-meta">
+              {{ alog.performed_by_name ? (alog.performed_by_name | displayLabel) : 'System' }} ·
+              {{ alog.created_at | date: 'short' }}
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (laptop()) {
+    <button mat-button color="warn" (click)="soft_delete()">
+      <mat-icon>delete</mat-icon>
+      <span>Delete</span>
+    </button>
+    <button mat-stroked-button (click)="edit_specs()">
+      <mat-icon>edit</mat-icon>
+      <span>Edit Specs</span>
+    </button>
+  }
+  <button mat-button (click)="close()">Close</button>
+</mat-dialog-actions>

@@ -1,0 +1,180 @@
+<div class="erp-page">
+  <div class="erp-header-row">
+    <div>
+      <h1 class="erp-title">Activity &amp; History Log</h1>
+      <p class="erp-subtitle">
+        Complete audit trail of all updates, status changes, soft deletes, and restores
+      </p>
+    </div>
+  </div>
+
+  <div class="erp-surface-card filter-bar">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-label>Search serial, box code, supplier, user, or note</mat-label>
+      <input
+        matInput
+        [(ngModel)]="search"
+        (keyup.enter)="load_logs()"
+        placeholder="e.g. sn001, box_20261213_01"
+      />
+      <button mat-icon-button matSuffix (click)="load_logs()" aria-label="Search">
+        <mat-icon>search</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="entity-select" subscriptSizing="dynamic">
+      <mat-label>Module</mat-label>
+      <mat-select [(ngModel)]="entity_type" (selectionChange)="load_logs()">
+        <mat-option value="">All Modules</mat-option>
+        <mat-option value="laptop">Laptops</mat-option>
+        <mat-option value="box">Inward Boxes</mat-option>
+        <mat-option value="supplier">Suppliers</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="chips-row">
+    <mat-chip-listbox
+      [value]="action_filter"
+      (change)="on_action_chip($event.value)"
+      aria-label="Action filter"
+    >
+      <mat-chip-option value="">All Actions</mat-chip-option>
+      <mat-chip-option value="create">Created</mat-chip-option>
+      <mat-chip-option value="update">Updated</mat-chip-option>
+      <mat-chip-option value="status_change">Status Change</mat-chip-option>
+      <mat-chip-option value="soft_delete">Soft Deleted</mat-chip-option>
+      <mat-chip-option value="restore">Restored</mat-chip-option>
+    </mat-chip-listbox>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" style="margin-top: 12px;"></mat-progress-bar>
+  }
+
+  @if (error_message()) {
+    <div class="erp-inline-error" style="margin-top: 12px;" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error_message() }}</span>
+    </div>
+  }
+
+  @if (logs().length > 0) {
+    <!-- Desktop Table -->
+    <div class="erp-table-card erp-desktop-only" style="margin-top: 14px;">
+      <div class="erp-table-scroll">
+        <table mat-table [dataSource]="logs()" class="full-width">
+          <ng-container matColumnDef="when">
+            <th mat-header-cell *matHeaderCellDef>Time</th>
+            <td mat-cell *matCellDef="let log" style="white-space: nowrap;">
+              {{ log.created_at | date: 'dd MMM, h:mm a' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="entity">
+            <th mat-header-cell *matHeaderCellDef>Record</th>
+            <td mat-cell *matCellDef="let log">
+              <div style="font-weight: 600;">{{ log.entity_label ? (log.entity_label | uppercase) : ('#' + log.entity_id) }}</div>
+              <div class="log-sub">{{ log.entity_type | displayLabel }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let log">
+              <span [class]="badge_class(log.action)">{{ log.action | displayLabel }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="changes">
+            <th mat-header-cell *matHeaderCellDef>Changes &amp; Note</th>
+            <td mat-cell *matCellDef="let log">
+              @for (ch of change_entries(log); track ch.key) {
+                <div class="diff-line">
+                  {{ ch.key | displayLabel }}: <span class="diff-old">{{ ch.old_val }}</span> &rarr;
+                  <strong>{{ ch.new_val }}</strong>
+                </div>
+              }
+              @if (log.note) {
+                <div class="log-sub">Note: {{ log.note | displayLabel }}</div>
+              }
+              @if (!log.changes_json && !log.note) {
+                <span>—</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="by">
+            <th mat-header-cell *matHeaderCellDef>User</th>
+            <td mat-cell *matCellDef="let log">
+              {{ log.performed_by_name ? (log.performed_by_name | displayLabel) : 'System' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="restore">
+            <th mat-header-cell *matHeaderCellDef>Restore</th>
+            <td mat-cell *matCellDef="let log">
+              @if (is_owner() && log.action === 'soft_delete') {
+                <button mat-stroked-button (click)="restore(log)">
+                  <mat-icon>restore_from_trash</mat-icon>
+                  <span>Restore</span>
+                </button>
+              } @else {
+                <span>—</span>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayed_columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayed_columns"></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Cards -->
+    <div class="erp-mobile-only mobile-list">
+      @for (log of logs(); track log.id) {
+        <div class="erp-surface-card">
+          <div class="mobile-top">
+            <div>
+              <div class="mobile-title">{{ log.entity_label ? (log.entity_label | uppercase) : ('#' + log.entity_id) }}</div>
+              <div class="log-sub">
+                {{ log.entity_type | displayLabel }} · {{ log.created_at | date: 'dd MMM, h:mm a' }}
+              </div>
+            </div>
+            <span [class]="badge_class(log.action)">{{ log.action | displayLabel }}</span>
+          </div>
+
+          <div class="mobile-body">
+            @for (ch of change_entries(log); track ch.key) {
+              <div class="diff-line">
+                {{ ch.key | displayLabel }}: <span class="diff-old">{{ ch.old_val }}</span> &rarr;
+                <strong>{{ ch.new_val }}</strong>
+              </div>
+            }
+            @if (log.note) {
+              <div class="log-sub">Note: {{ log.note | displayLabel }}</div>
+            }
+            <div class="log-sub" style="margin-top: 4px;">
+              By: {{ log.performed_by_name ? (log.performed_by_name | displayLabel) : 'System' }}
+            </div>
+          </div>
+
+          @if (is_owner() && log.action === 'soft_delete') {
+            <button mat-stroked-button (click)="restore(log)" style="margin-top: 10px;">
+              <mat-icon>restore_from_trash</mat-icon>
+              <span>Restore</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (!loading() && logs().length === 0) {
+    <app-empty-state
+      title="No activity logs available"
+      subtitle="Creates, updates, status moves, and soft deletes will appear here."
+    ></app-empty-state>
+  }
+</div>

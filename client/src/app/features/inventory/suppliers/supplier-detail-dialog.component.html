@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>{{ data.supplier.name | displayLabel }}</h2>
+<mat-dialog-content>
+  <div class="detail-top">
+    <span
+      class="erp-badge"
+      [class]="data.supplier.is_active ? 'erp-badge erp-badge--active' : 'erp-badge erp-badge--inactive'"
+    >
+      {{ data.supplier.is_active ? 'active' : 'disabled' }}
+    </span>
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-item">
+      <span class="detail-label">Phone</span>
+      <span class="detail-val">{{ data.supplier.phone || '—' }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">City</span>
+      <span class="detail-val">{{ data.supplier.city | displayLabel }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Total Boxes</span>
+      <span class="detail-val">{{ data.supplier.total_boxes || 0 }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Total Laptops</span>
+      <span class="detail-val">{{ data.supplier.total_laptops || 0 }}</span>
+    </div>
+  </div>
+
+  @if (data.supplier.notes) {
+    <mat-divider style="margin: 12px 0;"></mat-divider>
+    <div class="detail-label">Notes</div>
+    <div class="detail-notes">{{ data.supplier.notes }}</div>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>
+  @if (data.can_edit) {
+    <button mat-flat-button color="primary" (click)="edit()">
+      <mat-icon>edit</mat-icon>
+      <span>Edit</span>
+    </button>
+  }
+</mat-dialog-actions>

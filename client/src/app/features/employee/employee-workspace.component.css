@@ -1,0 +1,47 @@
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.workspace-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.workspace-heading {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.module-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  text-decoration: none;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 10px;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.module-item mat-icon {
+  color: var(--mat-sys-primary);
+  flex-shrink: 0;
+}
+
+.module-title {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.module-desc {
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+  margin-top: 2px;
+}

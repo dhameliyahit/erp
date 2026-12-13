@@ -1,0 +1,111 @@
+<h2 mat-dialog-title>{{ is_edit ? 'Edit Box ' + (box_code_preview() | uppercase) : 'New Inward Box' }}</h2>
+<mat-dialog-content>
+  @if (error_message()) {
+    <div class="dialog-error">{{ error_message() }}</div>
+  }
+
+  @if (!is_edit) {
+    <div class="auto-code-note">
+      <mat-icon>auto_awesome</mat-icon>
+      <span>Auto box code: <strong>{{ box_code_preview() }}</strong>. Add laptops inside after creating the box.</span>
+    </div>
+  }
+
+  <form [formGroup]="form" class="dialog-form">
+    <div class="erp-form-grid">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Arrival Date</mat-label>
+        <input matInput type="date" formControlName="box_date" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Supplier</mat-label>
+        <mat-select formControlName="supplier_id">
+          <mat-option [value]="null">Select Supplier (Optional)</mat-option>
+          @for (sup of suppliers(); track sup.id) {
+            <mat-option [value]="sup.id">{{ sup.name | displayLabel }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (is_edit) {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="expected">Expected</mat-option>
+            <mat-option value="checking">Checking</mat-option>
+            <mat-option value="completed">Completed</mat-option>
+            <mat-option value="discrepancy">Discrepancy</mat-option>
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+
+    @if (!is_edit) {
+      <div class="expected-section">
+        <div class="expected-head">
+          <h3>Expected Models in Box (Optional)</h3>
+          <button mat-stroked-button type="button" (click)="add_expected_row()">
+            <mat-icon>add</mat-icon>
+            <span>Add Model</span>
+          </button>
+        </div>
+
+        <div formArrayName="expected_items" class="expected-list">
+          @for (ctrl of expected_items.controls; track $index; let i = $index) {
+            <div [formGroupName]="i" class="expected-row">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Brand</mat-label>
+                <mat-select formControlName="brand" (selectionChange)="on_row_brand_change(i, $event.value)">
+                  @for (b of brand_options; track b.value) {
+                    <mat-option [value]="b.value">{{ b.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Series</mat-label>
+                <mat-select formControlName="series">
+                  @for (s of series_for(ctrl.get('brand')?.value || 'dell'); track s.value) {
+                    <mat-option [value]="s.value">{{ s.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Model No</mat-label>
+                <input matInput formControlName="model_no" placeholder="5130" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="qty-field">
+                <mat-label>Qty</mat-label>
+                <input matInput type="number" inputmode="numeric" min="1" formControlName="expected_qty" />
+              </mat-form-field>
+
+              <button
+                mat-icon-button
+                type="button"
+                (click)="remove_expected_row(i)"
+                [disabled]="expected_items.length === 1"
+                aria-label="Remove row"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Notes (Optional)</mat-label>
+      <textarea matInput rows="2" formControlName="notes"></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="saving()">Cancel</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid || saving()">
+    {{ saving() ? 'Saving...' : is_edit ? 'Update Box' : 'Create Box' }}
+  </button>
+</mat-dialog-actions>

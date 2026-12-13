@@ -1,0 +1,52 @@
+.empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 16px;
+  background: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+.empty-svg {
+  width: 96px;
+  height: 76px;
+  margin-bottom: 10px;
+}
+
+.svg-surface {
+  fill: var(--mat-sys-surface-container-low);
+  stroke: var(--mat-sys-outline-variant);
+}
+
+.svg-stroke {
+  stroke: var(--mat-sys-outline-variant);
+}
+
+.svg-dot {
+  fill: var(--mat-sys-outline-variant);
+}
+
+.svg-accent {
+  fill: var(--mat-sys-primary-container);
+}
+
+.svg-muted {
+  fill: var(--mat-sys-outline-variant);
+}
+
+.empty-title {
+  font: var(--mat-sys-title-medium);
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.empty-subtitle {
+  margin-top: 4px;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+  max-width: 340px;
+}

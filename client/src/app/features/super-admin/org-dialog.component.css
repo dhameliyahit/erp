@@ -1,0 +1,27 @@
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.owner-section {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.owner-section h3 {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.dialog-error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}

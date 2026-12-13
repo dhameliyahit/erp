@@ -1,0 +1,132 @@
+.back-link {
+  margin-left: -12px;
+  margin-bottom: 4px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.box-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.box-status-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.expected-card {
+  margin-bottom: 16px;
+}
+
+.expected-card h3 {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.expected-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.expected-item-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.expected-title {
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.expected-count {
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.section-heading {
+  margin: 10px 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.mobile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mobile-check-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobile-serial {
+  font-weight: 700;
+  color: var(--mat-sys-on-surface);
+}
+
+.mobile-sub {
+  font-size: 0.82rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.mobile-specs {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.activity-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  font-size: 0.85rem;
+}
+
+.activity-row:last-child {
+  border-bottom: none;
+}
+
+.activity-diff {
+  font-size: 0.78rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.activity-meta {
+  font-size: 0.76rem;
+  color: var(--mat-sys-on-surface-variant);
+}

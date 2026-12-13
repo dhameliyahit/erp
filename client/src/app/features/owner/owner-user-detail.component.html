@@ -1,0 +1,107 @@
+<div class="erp-page">
+  <div class="erp-header-row">
+    <div>
+      <a mat-button routerLink="/owner/team" class="back-link">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Back to Team</span>
+      </a>
+      <h1 class="erp-title">{{ user()?.full_name | displayLabel }}</h1>
+      <p class="erp-subtitle">{{ user()?.email || 'Member Profile' }}</p>
+    </div>
+
+    @if (user(); as current) {
+      @if (current.role === 'employee') {
+        <div class="header-actions">
+          <button mat-stroked-button (click)="toggle_active()">
+            <mat-icon>{{ current.is_active ? 'block' : 'check_circle' }}</mat-icon>
+            <span>{{ current.is_active ? 'Disable Account' : 'Enable Account' }}</span>
+          </button>
+          <button mat-flat-button color="primary" (click)="edit_profile()">
+            <mat-icon>edit</mat-icon>
+            <span>Edit Profile</span>
+          </button>
+        </div>
+      }
+    }
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (error_message()) {
+    <div class="erp-inline-error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error_message() }}</span>
+    </div>
+  }
+
+  @if (user(); as current) {
+    <div class="erp-kpi-grid">
+      <div class="erp-kpi-card">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Boxes Checked</span>
+          <span class="erp-kpi-icon"><mat-icon>inventory_2</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ stats().checked_boxes_count }}</div>
+      </div>
+
+      <div class="erp-kpi-card">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Laptops Tested</span>
+          <span class="erp-kpi-icon"><mat-icon>laptop_chromebook</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ stats().tested_laptops_count }}</div>
+      </div>
+
+      <div class="erp-kpi-card">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Status Updates</span>
+          <span class="erp-kpi-icon"><mat-icon>history</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ stats().status_updates_count }}</div>
+      </div>
+    </div>
+
+    <div class="erp-surface-card profile-card">
+      <div class="profile-top">
+        <div>
+          <h2 class="profile-name">{{ current.full_name | displayLabel }}</h2>
+          <div class="profile-email">{{ current.email }}</div>
+        </div>
+        <div class="profile-badges">
+          <span class="erp-badge" [class]="'erp-badge erp-badge--' + current.role">
+            {{ current.role | displayLabel }}
+          </span>
+          <span
+            class="erp-badge"
+            [class]="current.is_active ? 'erp-badge erp-badge--active' : 'erp-badge erp-badge--inactive'"
+          >
+            {{ current.is_active ? 'active' : 'disabled' }}
+          </span>
+        </div>
+      </div>
+
+      <mat-divider style="margin: 14px 0;"></mat-divider>
+
+      <div class="profile-grid">
+        <div class="profile-field">
+          <span class="field-label">Phone</span>
+          <span class="field-val">{{ current.phone || '—' }}</span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">Role</span>
+          <span class="field-val">{{ current.role | displayLabel }}</span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">Created On</span>
+          <span class="field-val">{{ current.created_at | date: 'medium' }}</span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">Last Updated</span>
+          <span class="field-val">{{ current.updated_at | date: 'medium' }}</span>
+        </div>
+      </div>
+    </div>
+  }
+</div>

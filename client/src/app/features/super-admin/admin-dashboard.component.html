@@ -1,0 +1,86 @@
+<div class="erp-page">
+  <div class="erp-header-row">
+    <div>
+      <h1 class="erp-title">Super Admin Dashboard</h1>
+      <p class="erp-subtitle">Manage client organizations, owners, and platform access</p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/admin/organizations">
+      <mat-icon>domain</mat-icon>
+      <span>Manage Organizations</span>
+    </a>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (error_message()) {
+    <div class="erp-inline-error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error_message() }}</span>
+    </div>
+  }
+
+  @if (overview(); as stats) {
+    <div class="erp-kpi-grid">
+      <a class="erp-kpi-card erp-clickable-card" routerLink="/admin/organizations">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Total Orgs</span>
+          <span class="erp-kpi-icon"><mat-icon>domain</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ stats.total_organizations }}</div>
+      </a>
+
+      <a class="erp-kpi-card erp-clickable-card" routerLink="/admin/organizations">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Active Orgs</span>
+          <span class="erp-kpi-icon"><mat-icon>verified</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ stats.active_organizations }}</div>
+      </a>
+
+      <a class="erp-kpi-card erp-clickable-card" routerLink="/admin/organizations">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Suspended</span>
+          <span class="erp-kpi-icon"><mat-icon>block</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ stats.suspended_organizations }}</div>
+      </a>
+
+      <a class="erp-kpi-card erp-clickable-card" routerLink="/admin/organizations">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Total Owners</span>
+          <span class="erp-kpi-icon"><mat-icon>admin_panel_settings</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ stats.total_owners }}</div>
+      </a>
+
+      <a class="erp-kpi-card erp-clickable-card" routerLink="/admin/organizations">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Employees</span>
+          <span class="erp-kpi-icon"><mat-icon>badge</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ stats.total_employees }}</div>
+      </a>
+
+      <a class="erp-kpi-card erp-clickable-card" routerLink="/admin/organizations">
+        <div class="erp-kpi-head">
+          <span class="erp-kpi-label">Active Users</span>
+          <span class="erp-kpi-icon"><mat-icon>how_to_reg</mat-icon></span>
+        </div>
+        <div class="erp-kpi-value">{{ stats.active_org_users }}</div>
+      </a>
+    </div>
+  }
+
+  <div class="erp-surface-card">
+    <h2 style="margin: 0 0 8px; font-size: 1.05rem;">Platform Flow (Phase 1)</h2>
+    <p class="erp-subtitle" style="margin-bottom: 14px;">
+      Create client businesses in Organizations, assign their Owner account, and manage Employees per business.
+      Each organization's stock and data remain isolated by <code>organization_id</code>.
+    </p>
+    <a mat-stroked-button color="primary" routerLink="/admin/organizations">
+      Open Organizations List
+    </a>
+  </div>
+</div>

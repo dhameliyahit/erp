@@ -1,0 +1,150 @@
+<h2 mat-dialog-title>{{ is_edit ? 'Edit Laptop Specs' : 'Add Laptop Unit' }}</h2>
+<mat-dialog-content>
+  @if (error_message()) {
+    <div class="dialog-error">{{ error_message() }}</div>
+  }
+
+  <form [formGroup]="form" class="dialog-form">
+    @if (!is_edit) {
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Serial Number</mat-label>
+        <input matInput formControlName="serial_number" placeholder="e.g. 5cg1234xyz" />
+      </mat-form-field>
+    }
+
+    <div class="erp-form-grid">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Brand</mat-label>
+        <mat-select formControlName="brand_choice" (selectionChange)="on_brand_change($event.value)">
+          @for (item of brand_options; track item.value) {
+            <mat-option [value]="item.value">{{ item.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (form.controls.brand_choice.value === 'other') {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Custom Brand Name</mat-label>
+          <input matInput formControlName="custom_brand" placeholder="e.g. asus, acer" />
+        </mat-form-field>
+      }
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Series</mat-label>
+        <mat-select formControlName="series">
+          @for (item of series_options(); track item.value) {
+            <mat-option [value]="item.value">{{ item.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Model Number</mat-label>
+        <input matInput formControlName="model_no" placeholder="e.g. 5130, 5420, 840 g6" />
+      </mat-form-field>
+    </div>
+
+    <div class="erp-form-grid">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>CPU (i Series)</mat-label>
+        <span matTextPrefix>i&nbsp;</span>
+        <input matInput type="number" inputmode="numeric" formControlName="cpu_i" placeholder="5" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Generation</mat-label>
+        <input matInput type="number" inputmode="numeric" formControlName="cpu_gen" placeholder="8" />
+        <span matTextSuffix>th Gen</span>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>RAM</mat-label>
+        <input matInput type="number" inputmode="numeric" formControlName="ram_val" placeholder="8" />
+        <span matTextSuffix>GB</span>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Storage Type</mat-label>
+        <mat-select formControlName="storage_type">
+          @for (item of storage_type_options; track item.value) {
+            <mat-option [value]="item.value">{{ item.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <div class="size-unit-row">
+        <mat-form-field appearance="outline" class="size-input">
+          <mat-label>Storage Size</mat-label>
+          <input matInput type="number" inputmode="numeric" formControlName="storage_val" placeholder="256" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="unit-select">
+          <mat-label>Unit</mat-label>
+          <mat-select formControlName="storage_unit">
+            <mat-option value="gb">GB</mat-option>
+            <mat-option value="tb">TB</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Screen Size</mat-label>
+        <input matInput formControlName="screen_size" placeholder="e.g. 14 inch" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Condition Grade</mat-label>
+        <mat-select formControlName="condition_grade">
+          <mat-option value="a">Grade A (Clean)</mat-option>
+          <mat-option value="b">Grade B (Minor wear)</mat-option>
+          <mat-option value="c">Grade C (Rough)</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      @if (!is_edit) {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Initial Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="received">Received</mat-option>
+            <mat-option value="testing">Testing</mat-option>
+            <mat-option value="in_repair">In Repair</mat-option>
+            <mat-option value="ready">Ready for Sale</mat-option>
+            <mat-option value="return_pending">Return Pending</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Supplier (Optional)</mat-label>
+          <mat-select formControlName="supplier_id">
+            <mat-option [value]="null">None</mat-option>
+            @for (sup of suppliers(); track sup.id) {
+              <mat-option [value]="sup.id">{{ sup.name | displayLabel }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
+      @if (is_owner()) {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Purchase Cost ({{ currency_symbol() }})</mat-label>
+          <input matInput type="number" inputmode="decimal" min="0" formControlName="purchase_cost" />
+        </mat-form-field>
+      }
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Issue / Fault Notes</mat-label>
+      <textarea matInput rows="2" formControlName="issue_notes"></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Repair Notes</mat-label>
+      <textarea matInput rows="2" formControlName="repair_notes"></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="saving()">Cancel</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid || saving()">
+    {{ saving() ? 'Saving...' : is_edit ? 'Update Laptop' : 'Add Laptop' }}
+  </button>
+</mat-dialog-actions>
